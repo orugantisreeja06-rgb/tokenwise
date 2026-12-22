@@ -9,3 +9,9 @@
 **Learned:** Provider pages disagree with third-party trackers and sometimes with each other (Mistral's two pricing pages; Groq's page unreachable; Gemini prices change on scheduled dates). Probing the engine with the brief's example scenario exposed a recommendation resting on an unconfirmed price, so unconfirmed prices can no longer drive a recommendation.
 **Stuck on:** Groq's official price page could not be opened; Gemini page copy is from Oct 19; no independent benchmark links yet for MODEL_TIERS.md.
 **Tomorrow:** TODO
+
+## Day 1 (continued) — 2026-12-21 — Phase 4
+**Shipped (addendum):** Workload form (all brief fields, multi-line, preferred providers) with validation to the engine's own schema and state persisted in localStorage; plain-English intake via a server-side Anthropic call with Zod-validated output, inferred-value badges, review-before-calculate, and fallback to the manual form; per-IP rate limit, input cap and a daily spend cap derived from catalog price; report preview wired to the engine. 61 tests.
+**Learned:** My own cap test looped 1e6 times, so a broken cap would have hung CI rather than failed; found only because a mutation run timed out. Fixed and re-mutated.
+**Stuck on:** No API key in the build environment, so the live LLM path is untested against the real model.
+**Assumption (per brief's "write it in BUILD_LOG"):** intake model is Claude Haiku 5.5; in-memory rate limiting is acceptable until Phase 5 hardening.
