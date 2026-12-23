@@ -160,11 +160,11 @@ export default function WorkloadForm() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {restored && (
-        <p className="rounded-lg bg-bg p-3 text-sm text-muted" role="status">
+        <p className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-100" role="status">
           We restored your previous inputs from this browser.{" "}
-          <button type="button" onClick={reset} className="font-medium text-accent underline">
+          <button type="button" onClick={reset} className="font-semibold text-accent underline underline-offset-2">
             Start over
           </button>
         </p>
@@ -193,20 +193,22 @@ export default function WorkloadForm() {
           type="button"
           disabled={state.lines.length >= LIMITS.maxLines}
           onClick={() => update({ lines: [...state.lines, newLineDraft(makeId())] })}
-          className="rounded-lg border border-dashed border-line px-4 py-2 text-sm font-medium hover:bg-surface disabled:opacity-50"
+          className="action-secondary w-full border-dashed px-4 py-3 text-sm font-semibold disabled:opacity-50 sm:w-auto"
         >
           + Add another workload line
         </button>
 
-        <fieldset className="rounded-2xl border border-line bg-surface p-5">
-          <legend className="px-2 text-sm font-semibold">Preferred providers (optional)</legend>
-          <p className="text-xs text-muted">
+        <fieldset className="form-panel p-5 sm:p-6">
+          <legend className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-semibold">
+            Preferred providers (optional)
+          </legend>
+          <p className="max-w-2xl text-sm leading-6 text-muted">
             Leave all unchecked to compare every provider. Otherwise we only recommend from
             the ones you tick.
           </p>
-          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             {(Object.keys(PROVIDER_LABELS) as ProviderId[]).map((p) => (
-              <label key={p} className="flex items-center gap-2 text-sm">
+              <label key={p} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line bg-bg px-3 py-2 text-sm transition-colors hover:border-accent/50">
                 <input
                   type="checkbox"
                   checked={state.allowedProviders.includes(p)}
@@ -220,36 +222,36 @@ export default function WorkloadForm() {
 
         <div aria-live="polite">
           {calc.kind === "invalid" && (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100">
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-100">
               {calc.message}
             </p>
           )}
           {calc.kind === "error" && (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100">
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-100">
               {calc.message}
             </p>
           )}
-          {calc.kind === "saving" && <p className="rounded-lg bg-bg p-3 text-sm text-muted">Calculating your report…</p>}
+          {calc.kind === "saving" && <p role="status" className="rounded-xl border border-line bg-surface p-3 text-sm text-muted">Calculating your report…</p>}
           {calc.kind === "local" && (
-            <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
+            <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
               Done. Your breakdown is below.
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row">
           <button
             type="submit"
             disabled={calc.kind === "saving"}
-            className="rounded-lg bg-accent px-6 py-3 text-base font-semibold text-accent-ink disabled:opacity-60"
+            className="action-primary px-6 py-3 text-base font-semibold disabled:opacity-60"
           >
             {calc.kind === "saving" ? "Calculating…" : "Calculate my savings"}
           </button>
-          <button type="button" onClick={reset} className="rounded-lg border border-line px-4 py-3 text-sm">
+          <button type="button" onClick={reset} className="action-secondary px-4 py-3 text-sm font-medium">
             Clear form
           </button>
         </div>
-        <p className="text-xs text-muted">Your inputs are saved in this browser only, so a reload will not lose them.</p>
+        <p className="text-xs leading-5 text-muted">Your inputs are saved in this browser only, so a reload will not lose them.</p>
       </form>
 
       {calc.kind === "local" && (

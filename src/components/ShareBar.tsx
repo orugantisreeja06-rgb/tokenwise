@@ -23,15 +23,15 @@ export function ShareBar({ path, annual, upperBound }: { path: string; annual: n
 
   return (
     <div className="flex flex-col items-start gap-2 sm:items-end">
-      <div className="flex gap-2">
-        <button type="button" onClick={copy} className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink">
+      <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+        <button type="button" onClick={copy} className="action-primary px-4 py-2.5 text-sm font-semibold">
           Copy share link
         </button>
-        <button type="button" onClick={shareOnX} className="rounded-lg border border-line px-4 py-2 text-sm">
+        <button type="button" onClick={shareOnX} className="action-secondary px-4 py-2.5 text-sm font-medium">
           Share on X
         </button>
       </div>
-      <p className="max-w-xs text-xs text-muted">
+      <p className="share-description max-w-xs text-xs">
         The shared page shows models, volumes and savings. It never includes your email or company name.
       </p>
       <p role="status" aria-live="polite" className="text-xs font-medium">{status}</p>

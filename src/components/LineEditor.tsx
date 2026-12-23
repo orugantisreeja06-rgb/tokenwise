@@ -36,7 +36,7 @@ interface Props {
 }
 
 const inputClass = (invalid: boolean, inferred: boolean) =>
-  `mt-1 w-full rounded-lg border bg-bg px-3 py-2 text-sm ${
+  `form-control mt-1 ${
     invalid ? "border-red-600" : inferred ? "border-amber-500" : "border-line"
   }`;
 
@@ -71,10 +71,10 @@ export function LineEditor({ draft, index, errors, canRemove, onChange, onRemove
     const describedBy = `${id}-hint${error ? ` ${id}-error` : ""}`;
     return (
       <div>
-        <label htmlFor={id} className="flex items-center gap-2 text-sm font-medium">
+        <label htmlFor={id} className="field-label flex items-center gap-2 text-sm">
           {label}
           {inferred && (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
+            <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
               inferred
             </span>
           )}
@@ -108,8 +108,10 @@ export function LineEditor({ draft, index, errors, canRemove, onChange, onRemove
   );
 
   return (
-    <fieldset className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
-      <legend className="px-2 text-sm font-semibold">Workload line {index + 1}</legend>
+    <fieldset className="form-panel workload-card min-w-0 p-5 sm:p-7">
+      <legend className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-semibold">
+        Workload line {index + 1}
+      </legend>
       <div className="grid gap-4 sm:grid-cols-2">
         {field("name", "Name (optional)", "For example “support bot”.", ({ id, invalid, describedBy }) => (
           <input
@@ -201,7 +203,7 @@ export function LineEditor({ draft, index, errors, canRemove, onChange, onRemove
           <button
             type="button"
             onClick={onRemove}
-            className="rounded-lg border border-line px-3 py-2 text-sm hover:bg-bg"
+            className="action-secondary px-3 py-2 text-sm"
           >
             Remove line {index + 1}
           </button>

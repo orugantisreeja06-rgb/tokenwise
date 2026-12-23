@@ -56,17 +56,25 @@ export function PlainEnglishIntake({ text, onTextChange, onExtracted }: Props) {
   return (
     <section
       aria-labelledby="intake-heading"
-      className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6"
+      className="form-panel intake-panel p-5 sm:p-7"
     >
-      <h2 id="intake-heading" className="text-lg font-semibold">
-        Describe it in your own words
-      </h2>
-      <p className="mt-1 text-sm text-muted">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="eyebrow">Quick start</p>
+          <h2 id="intake-heading" className="mt-1 text-xl font-bold tracking-tight">
+            Describe it in your own words
+          </h2>
+        </div>
+        <span className="rounded-full border border-line bg-bg px-3 py-1 text-xs font-medium text-muted">
+          Optional · AI-assisted
+        </span>
+      </div>
+      <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">
         Optional. An AI model turns your description into the fields below. Nothing is
         calculated until you have reviewed them. You can always fill the form in by hand.
       </p>
 
-      <label htmlFor="intake-text" className="mt-4 block text-sm font-medium">
+      <label htmlFor="intake-text" className="mt-5 block text-sm font-semibold">
         Your workload
       </label>
       <textarea
@@ -77,17 +85,17 @@ export function PlainEnglishIntake({ text, onTextChange, onExtracted }: Props) {
         onChange={(e) => onTextChange(e.target.value)}
         aria-describedby="intake-count"
         placeholder={EXAMPLE}
-        className="mt-1 w-full rounded-lg border border-line bg-bg p-3 text-sm"
+        className="form-control mt-2 min-h-32 resize-y leading-6 placeholder:text-muted/75"
       />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <span id="intake-count" className="text-xs text-muted">
+        <span id="intake-count" className="text-xs tabular-nums text-muted">
           {text.length}/{MAX_CHARS} characters
         </span>
-        <div className="flex gap-2">
+        <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row">
           <button
             type="button"
             onClick={() => onTextChange(EXAMPLE)}
-            className="rounded-lg border border-line px-3 py-2 text-sm hover:bg-bg"
+            className="action-secondary px-4 py-2.5 text-sm font-medium"
           >
             Use an example
           </button>
@@ -95,19 +103,28 @@ export function PlainEnglishIntake({ text, onTextChange, onExtracted }: Props) {
             type="button"
             onClick={run}
             disabled={loading || text.trim().length < 15}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink disabled:opacity-50"
+            className="action-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
           >
+            {loading && (
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+              />
+            )}
             {loading ? "Reading…" : "Fill the form for me"}
           </button>
         </div>
       </div>
 
       <div aria-live="polite" className="mt-3 text-sm">
-        {status.kind === "loading" && <p className="text-muted">Reading your description…</p>}
+        {status.kind === "loading" && (
+          <p role="status" className="rounded-xl border border-line bg-bg p-3 text-muted">
+            Reading your description…
+          </p>
+        )}
         {status.kind === "success" && (
-          <p className="rounded-lg bg-emerald-50 p-3 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
-            Added {status.count} line{status.count === 1 ? "" : "s"} below. Values marked
-            “inferred” are AI guesses: check and edit them before calculating.
+          <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
+            Added {status.count} line{status.count === 1 ? "" : "s"} below. Values marked inferred are AI guesses: check and edit them before calculating.
             {status.dropped > 0 &&
               ` ${status.dropped} line${status.dropped === 1 ? " was" : "s were"} discarded because the AI returned invalid values.`}
           </p>
@@ -115,7 +132,7 @@ export function PlainEnglishIntake({ text, onTextChange, onExtracted }: Props) {
         {status.kind === "error" && (
           <p
             role="alert"
-            className="rounded-lg bg-amber-50 p-3 text-amber-900 dark:bg-amber-950 dark:text-amber-100"
+            className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100"
           >
             {status.message}
           </p>

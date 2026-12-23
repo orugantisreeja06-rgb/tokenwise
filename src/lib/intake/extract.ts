@@ -94,7 +94,7 @@ export interface ExtractOptions {
 export async function extractIntake(
   text: string,
   client: LlmClient,
-  { timeoutMs = 60_000 }: ExtractOptions = {},
+  { timeoutMs = 55_000 }: ExtractOptions = {},
 ): Promise<ExtractResult> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);

@@ -9,7 +9,7 @@ type Status =
   | { kind: "done"; message: string }
   | { kind: "error"; message: string };
 
-const inputClass = "mt-1 w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm";
+const inputClass = "form-control mt-1";
 
 export function LeadCapture({ reportId, band }: { reportId: string; band: "high" | "medium" | "low" }) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -57,12 +57,13 @@ export function LeadCapture({ reportId, band }: { reportId: string; band: "high"
     : "Enter your email to get the link to this report. You have already seen your results; this is optional.";
 
   return (
-    <section aria-labelledby="lead-h" className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
-      <h2 id="lead-h" className="text-xl font-semibold">{heading}</h2>
-      <p className="mt-1 text-sm text-muted">{blurb}</p>
+    <section aria-labelledby="lead-h" className="form-panel p-5 sm:p-7">
+      <p className="eyebrow">Keep your analysis</p>
+      <h2 id="lead-h" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">{heading}</h2>
+      <p className="mt-2 text-sm leading-6 text-muted">{blurb}</p>
 
       {status.kind === "done" ? (
-        <p role="status" className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">{status.message}</p>
+        <p role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">{status.message}</p>
       ) : (
         <form onSubmit={submit} className="mt-4 grid gap-4 sm:grid-cols-2" noValidate>
           <div className="sm:col-span-2">
@@ -99,9 +100,9 @@ export function LeadCapture({ reportId, band }: { reportId: string; band: "high"
 
           <div className="sm:col-span-2" aria-live="polite">
             {status.kind === "error" && (
-              <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100">{status.message}</p>
+              <p role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-100">{status.message}</p>
             )}
-            <button type="submit" disabled={status.kind === "sending"} className="rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-accent-ink disabled:opacity-60">
+            <button type="submit" disabled={status.kind === "sending"} className="action-primary px-6 py-3 text-sm font-semibold disabled:opacity-60">
               {status.kind === "sending" ? "Saving…" : alerts ? "Notify me" : wantsCall ? "Save and contact me" : "Email me this report"}
             </button>
             <p className="mt-2 text-xs text-muted">

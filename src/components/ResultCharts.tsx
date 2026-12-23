@@ -19,18 +19,21 @@ const money = (v: unknown) => usd(Number(v));
 
 export function ResultCharts({ levers, lines }: { levers: LeverDatum[]; lines: LineDatum[] }) {
   return (
-    <section aria-labelledby="charts-h" className="space-y-6">
-      <h2 id="charts-h" className="text-xl font-semibold">Where the savings come from</h2>
+    <section aria-labelledby="charts-h" className="space-y-4">
+      <div>
+        <p className="eyebrow">Cost analysis</p>
+        <h2 id="charts-h" className="mt-1 text-2xl font-bold tracking-tight">Where the savings come from</h2>
+      </div>
 
-      <figure className="rounded-2xl border border-line bg-surface p-5">
+      <figure className="panel min-w-0 p-4 sm:p-6">
         <figcaption className="text-sm font-semibold">
           Monthly savings by lever
-          <span className="block text-xs font-normal text-muted">
+          <span className="mt-1 block max-w-3xl text-xs font-normal leading-5 text-muted">
             Amber bars (model downgrade, routing) assume cheaper models are good enough: an upper bound.
             Meterline’s bar is its assumed 20% discount.
           </span>
         </figcaption>
-        <div className="mt-3 h-64" role="img" aria-label="Bar chart of monthly savings by lever; the same numbers are in the table below.">
+        <div className="mt-4 h-64 min-w-0" role="img" aria-label="Bar chart of monthly savings by lever; the same numbers are in the table below.">
           <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height: 256 }}>
             <BarChart data={levers} margin={{ left: 8, right: 8 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -47,7 +50,7 @@ export function ResultCharts({ levers, lines }: { levers: LeverDatum[]; lines: L
         </div>
         <details className="mt-2 text-sm">
           <summary className="cursor-pointer font-medium">View as a table</summary>
-          <table className="mt-2 w-full text-left text-sm">
+          <table className="mt-2 w-full min-w-[420px] text-left text-sm">
             <caption className="sr-only">Monthly savings by lever</caption>
             <thead className="text-xs text-muted"><tr><th scope="col">Lever</th><th scope="col">Saves / month</th><th scope="col">Needs quality check</th></tr></thead>
             <tbody>
@@ -63,9 +66,9 @@ export function ResultCharts({ levers, lines }: { levers: LeverDatum[]; lines: L
         </details>
       </figure>
 
-      <figure className="rounded-2xl border border-line bg-surface p-5">
+      <figure className="panel min-w-0 p-4 sm:p-6">
         <figcaption className="text-sm font-semibold">Monthly cost per workload: today vs optimised</figcaption>
-        <div className="mt-3 h-64" role="img" aria-label="Bar chart comparing current and optimised monthly cost for each workload; the same numbers are in the table below.">
+        <div className="mt-4 h-64 min-w-0" role="img" aria-label="Bar chart comparing current and optimised monthly cost for each workload; the same numbers are in the table below.">
           <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height: 256 }}>
             <BarChart data={lines} margin={{ left: 8, right: 8 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -74,13 +77,13 @@ export function ResultCharts({ levers, lines }: { levers: LeverDatum[]; lines: L
               <Tooltip formatter={(v) => money(v)} contentStyle={{ background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)" }} />
               <Legend />
               <Bar dataKey="current" name="Today" fill="#94a3b8" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="optimised" name="Optimised" fill="#6366f1" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="optimised" name="Optimised" fill="#7166f5" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
         <details className="mt-2 text-sm">
           <summary className="cursor-pointer font-medium">View as a table</summary>
-          <table className="mt-2 w-full text-left text-sm">
+          <table className="mt-2 w-full min-w-[420px] text-left text-sm">
             <caption className="sr-only">Current vs optimised monthly cost per workload</caption>
             <thead className="text-xs text-muted"><tr><th scope="col">Workload</th><th scope="col">Today</th><th scope="col">Optimised</th></tr></thead>
             <tbody>
