@@ -1,7 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { analyzeWorkload, type Report } from "@/lib/engine";
+import { buildSummary, type ReportSummary } from "@/lib/report/summary";
+import type { Workload } from "@/lib/schemas/workload";
 import {
   draftFromIntake,
   isPristine,
@@ -22,7 +24,7 @@ import { PROVIDER_LABELS, type ProviderId } from "@/lib/pricing/types";
 import { LIMITS } from "@/lib/schemas/workload";
 import { LineEditor } from "./LineEditor";
 import { PlainEnglishIntake } from "./PlainEnglishIntake";
-import { ReportPreview } from "./ReportPreview";
+import { ResultsDashboard } from "./ResultsDashboard";
 
 function getStorage(): StorageLike | null {
   try {
@@ -52,9 +54,11 @@ type CalcStatus =
   | { kind: "idle" }
   | { kind: "invalid"; message: string }
   | { kind: "error"; message: string }
-  | { kind: "done"; report: Report };
+  | { kind: "saving" }
+  | { kind: "local"; workload: Workload; summary: ReportSummary; asOf: string; notice: string };
 
 export default function WorkloadForm() {
+  const router = useRouter();
   const [state, setState] = useState<FormState>(initialState);
   const [errors, setErrors] = useState<Record<string, LineErrors>>({});
   const [calc, setCalc] = useState<CalcStatus>({ kind: "idle" });
@@ -73,7 +77,7 @@ export default function WorkloadForm() {
   /** Any edit invalidates the shown report so numbers never go stale. */
   function update(next: Partial<FormState>) {
     setState((s) => ({ ...s, ...next }));
-    setCalc((c) => (c.kind === "done" ? { kind: "idle" } : c));
+    setCalc((c) => (c.kind === "local" ? { kind: "idle" } : c));
   }
 
   function changeLine(next: LineDraft) {
@@ -104,7 +108,7 @@ export default function WorkloadForm() {
     setCalc({ kind: "idle" });
   }
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     const v = validateDrafts(state.lines, state.allowedProviders);
     if (!v.ok) {
@@ -122,10 +126,28 @@ export default function WorkloadForm() {
       return;
     }
     setErrors({});
+    setCalc({ kind: "saving" });
+
+    // 1) Try to create a shareable report. 2) If that is impossible, still show results locally.
+    let notice = "";
+    try {
+      const res = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ workload: v.workload }),
+      });
+      const data = (await res.json()) as { ok: boolean; id?: string; message?: string };
+      if (data.ok && data.id) {
+        router.push(`/r/${data.id}`);
+        return;
+      }
+      notice = data.message ?? "We could not create a shareable link.";
+    } catch {
+      notice = "We could not reach the server to create a shareable link.";
+    }
     try {
       const asOf = new Date().toISOString().slice(0, 10);
-      const report = analyzeWorkload(v.workload, { asOf });
-      setCalc({ kind: "done", report });
+      setCalc({ kind: "local", workload: v.workload, summary: buildSummary(v.workload, asOf), asOf, notice });
       requestAnimationFrame(() =>
         document.getElementById("report")?.scrollIntoView({ behavior: "smooth", block: "start" }),
       );
@@ -207,7 +229,8 @@ export default function WorkloadForm() {
               {calc.message}
             </p>
           )}
-          {calc.kind === "done" && (
+          {calc.kind === "saving" && <p className="rounded-lg bg-bg p-3 text-sm text-muted">Calculating your report…</p>}
+          {calc.kind === "local" && (
             <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
               Done. Your breakdown is below.
             </p>
@@ -217,9 +240,10 @@ export default function WorkloadForm() {
         <div className="flex flex-wrap gap-3">
           <button
             type="submit"
-            className="rounded-lg bg-accent px-6 py-3 text-base font-semibold text-accent-ink"
+            disabled={calc.kind === "saving"}
+            className="rounded-lg bg-accent px-6 py-3 text-base font-semibold text-accent-ink disabled:opacity-60"
           >
-            Calculate my savings
+            {calc.kind === "saving" ? "Calculating…" : "Calculate my savings"}
           </button>
           <button type="button" onClick={reset} className="rounded-lg border border-line px-4 py-3 text-sm">
             Clear form
@@ -228,7 +252,15 @@ export default function WorkloadForm() {
         <p className="text-xs text-muted">Your inputs are saved in this browser only, so a reload will not lose them.</p>
       </form>
 
-      {calc.kind === "done" && <ReportPreview report={calc.report} />}
+      {calc.kind === "local" && (
+        <ResultsDashboard
+          workload={calc.workload}
+          summary={calc.summary}
+          asOf={calc.asOf}
+          reportId={null}
+          notice={calc.notice}
+        />
+      )}
     </div>
   );
 }

@@ -34,6 +34,12 @@ export interface AnalyzeOptions {
   allowedProviders?: readonly ProviderId[];
   hitRate?: number;
   committedDiscount?: number;
+  /**
+   * Default true. When false the engine never changes the user's model and
+   * never routes: only caching, batch and committed capacity are applied.
+   * Used for the "keep your models" scenario, whose savings carry no quality risk.
+   */
+  modelChanges?: boolean;
 }
 
 /** Models whose price was not confirmed at the source never drive a recommendation. */
@@ -115,7 +121,7 @@ export function analyzeLine(line: WorkloadLine, opts: AnalyzeOptions): LineResul
 
   let target = current;
   let targetOptimised = optimised(current);
-  for (const m of qualifying) {
+  for (const m of opts.modelChanges === false ? [] : qualifying) {
     if (m.id === current.id) continue;
     // A "downgrade" must also be cheaper at list price, so this lever's own
     // saving is never negative.
@@ -132,7 +138,10 @@ export function analyzeLine(line: WorkloadLine, opts: AnalyzeOptions): LineResul
   let routed: ModelPricing | null = null;
   let routedShare = 0;
   let afterRouting = afterDowngrade;
-  const share = line.quality === "good-enough" ? ASSUMPTIONS.routedShare[line.task] : 0;
+  const share =
+    line.quality === "good-enough" && opts.modelChanges !== false
+      ? ASSUMPTIONS.routedShare[line.task]
+      : 0;
   if (share > 0) {
     const targetListPerRequest = segCost(target, 1_000_000, line.cachingEnabledToday, 0);
     let best: ModelPricing | null = null;

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { LlmClient } from "./client";
 import { extractIntake, type IntakeFailureCode } from "./extract";
-import type { Guard } from "./guards";
+import type { GuardResult } from "./guards";
 import { MAX_INTAKE_CHARS } from "./prompt";
 import type { IntakeLine } from "./schema";
 
@@ -21,7 +21,8 @@ export type IntakeResponse =
 export interface IntakeDeps {
   /** null when no API key is configured: the endpoint then says so honestly. */
   client: LlmClient | null;
-  guard: Guard;
+  /** In-memory (dev) or durable database-backed guard; both may be async. */
+  guard: { check(ip: string): GuardResult | Promise<GuardResult> };
   timeoutMs?: number;
 }
 
@@ -83,7 +84,7 @@ export async function handleIntake(req: Request, deps: IntakeDeps): Promise<Resp
     );
   }
 
-  const gate = deps.guard.check(clientIp(req));
+  const gate = await deps.guard.check(clientIp(req));
   if (!gate.ok) {
     if (gate.code === "rate_limited") {
       return err(

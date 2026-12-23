@@ -1,0 +1,11 @@
+import Link from "next/link";
+
+export default function NotFound() {
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-16">
+      <h1 className="text-2xl font-bold">We could not find that report</h1>
+      <p className="mt-2 text-muted">The link may be mistyped or the report may no longer exist.</p>
+      <Link href="/" className="mt-4 inline-block font-semibold text-accent underline">Run your own free analysis</Link>
+    </main>
+  );
+}

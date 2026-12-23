@@ -15,3 +15,9 @@
 **Learned:** My own cap test looped 1e6 times, so a broken cap would have hung CI rather than failed; found only because a mutation run timed out. Fixed and re-mutated.
 **Stuck on:** No API key in the build environment, so the live LLM path is untested against the real model.
 **Assumption (per brief's "write it in BUILD_LOG"):** intake model is Claude Haiku 5.5; in-memory rate limiting is acceptable until Phase 5 hardening.
+
+## Day 1 (continued) — 2026-12-23 — Phase 5
+**Shipped (addendum):** Results dashboard (headline numbers, upper-bound labelling, keep-your-models scenario, Meterline 20% shown separately, charts with table fallbacks, top-three options, lever order, assumptions, pricing-source disclosures); shareable `/r/<id>` pages with Open Graph/Twitter tags and generated share images; email lead capture with server-side validation, honeypot, idempotency and Resend support; Postgres storage with durable per-IP rate limits and a shared daily spend cap. 109 tests; real-browser run against a Postgres-protocol server.
+**Learned:** Next renders `generateMetadata` and the page in parallel, so the same report was read twice per view (fixed with React `cache`). An unhandled `pg` pool `error` event can crash a serverless process (handler added). My PGlite test server allows one connection, which surfaced both. axe-core caught a stray element inside a `<dl>`.
+**Stuck on:** No Resend or Anthropic key here, so live email and live LLM paths are untested. Not deployed yet.
+**Assumptions (per the brief):** public reports omit free-text line names (stricter than the brief requires); `book_call` and `price_alerts` only record interest, there is no scheduling or alert sending yet.
