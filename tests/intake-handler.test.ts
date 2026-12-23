@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createAnthropicClient, type LlmClient } from "@/lib/intake/client";
+import { createGeminiClient, type LlmClient } from "@/lib/intake/client";
 import {
   ABSOLUTE_DAILY_CEILING_USD,
   createGuard,
@@ -140,27 +140,50 @@ describe("cost safety", () => {
   });
 });
 
-describe("Anthropic client (stubbed fetch, no network)", () => {
-  it("sends the key in a header, not the body, and returns the text blocks", async () => {
+
+describe("Gemini client (stubbed fetch, no network)", () => {
+  it("sends the key in a header, not the body, and returns the text", async () => {
     let seen: { url: string; init: RequestInit } | undefined;
+
     const stub = (async (url: string, init: RequestInit) => {
       seen = { url, init };
-      return new Response(JSON.stringify({ content: [{ type: "text", text: "hello" }] }), { status: 200 });
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            { content: { parts: [{ text: "hello" }] } },
+          ],
+        }),
+        { status: 200 },
+      );
     }) as unknown as typeof fetch;
-    const out = await createAnthropicClient("sk-test", stub).complete({
-      system: "s", user: "u", maxTokens: 10, signal: new AbortController().signal,
+
+    const out = await createGeminiClient("test-key", stub).complete({
+      system: "s",
+      user: "u",
+      maxTokens: 10,
+      signal: new AbortController().signal,
     });
+
     expect(out).toBe("hello");
-    expect(seen?.url).toBe("https://api.anthropic.com/v1/messages");
-    expect((seen?.init.headers as Record<string, string>)["x-api-key"]).toBe("sk-test");
-    expect(String(seen?.init.body)).not.toContain("sk-test");
+    expect(seen?.url).toContain(
+  "/v1beta/models/gemini-helium:generateContent",
+);
+    expect(
+      (seen?.init.headers as Record<string, string>)["x-goog-api-key"],
+    ).toBe("test-key");
+    expect(String(seen?.init.body)).not.toContain("test-key");
   });
 
   it("throws on a non-OK upstream response", async () => {
-    const stub = (async () => new Response("nope", { status: 529 })) as unknown as typeof fetch;
+    const stub = (async () =>
+      new Response("nope", { status: 529 })) as unknown as typeof fetch;
+
     await expect(
-      createAnthropicClient("k", stub).complete({
-        system: "s", user: "u", maxTokens: 1, signal: new AbortController().signal,
+      createGeminiClient("test-key", stub).complete({
+        system: "s",
+        user: "u",
+        maxTokens: 1,
+        signal: new AbortController().signal,
       }),
     ).rejects.toThrow(/529/);
   });

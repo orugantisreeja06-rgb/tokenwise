@@ -1,6 +1,6 @@
 import { createPgClient } from "@/lib/db/pg";
 import { createResendSender, type EmailSender } from "@/lib/email/sender";
-import { createAnthropicClient, type LlmClient } from "@/lib/intake/client";
+import { createGeminiClient, type LlmClient } from "@/lib/intake/client";
 import {
   createGuard,
   type GuardResult,
@@ -54,7 +54,7 @@ function build(): AppContext {
       env.RESEND_API_KEY && env.EMAIL_FROM
         ? createResendSender(env.RESEND_API_KEY, env.EMAIL_FROM)
         : null,
-    llm: env.ANTHROPIC_API_KEY ? createAnthropicClient(env.ANTHROPIC_API_KEY) : null,
+        llm: env.GEMINI_API_KEY ? createGeminiClient(env.GEMINI_API_KEY) : null,
     intakeGuard,
     reportLimiter: stores
       ? createLimiter(stores.limits, { scope: "report", maxPerWindow: 20, windowMs: 60 * 60_000, salt, now })

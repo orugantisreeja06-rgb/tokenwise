@@ -1,3 +1,4 @@
+
 import type { ModelPricing } from "@/lib/pricing/types";
 
 export const TASK_TYPES = [
@@ -57,16 +58,36 @@ type Profile = Record<TaskType, QualityTier>;
  */
 const PROFILES = {
   frontier: {
-    chat: 1, classification: 1, summarization: 1, code: 1, rag: 1, agentic: 1,
+    chat: 1,
+    classification: 1,
+    summarization: 1,
+    code: 1,
+    rag: 1,
+    agentic: 1,
   },
   strong: {
-    chat: 1, classification: 1, summarization: 1, code: 2, rag: 1, agentic: 2,
+    chat: 1,
+    classification: 1,
+    summarization: 1,
+    code: 2,
+    rag: 1,
+    agentic: 2,
   },
   solid: {
-    chat: 2, classification: 1, summarization: 2, code: 2, rag: 2, agentic: 3,
+    chat: 2,
+    classification: 1,
+    summarization: 2,
+    code: 2,
+    rag: 2,
+    agentic: 3,
   },
   efficient: {
-    chat: 3, classification: 2, summarization: 2, code: 3, rag: 3, agentic: 3,
+    chat: 3,
+    classification: 2,
+    summarization: 2,
+    code: 3,
+    rag: 3,
+    agentic: 3,
   },
 } as const satisfies Record<string, Profile>;
 
@@ -79,54 +100,70 @@ interface TierPlacement {
   sourceUrl: string;
 }
 
-const ANTHROPIC_MODELS = "https://platform.claude.com/docs/en/about-claude/pricing";
-const OPENAI_PRICING = "https://developers.openai.com/api/docs/pricing";
-const GEMINI_PRICING = "https://ai.google.dev/gemini-api/docs/pricing";
-const MISTRAL_PRICING = "https://docs.mistral.ai/inference/pricing";
-const DEEPSEEK_PRICING = "https://api-docs.deepseek.com/quick_start/pricing";
-const GROQ_MODELS = "https://console.groq.com/docs/models";
+const ANTHROPIC_MODELS =
+  "https://platform.claude.com/docs/en/about-claude/pricing";
+const OPENAI_PRICING =
+  "https://developers.openai.com/api/docs/pricing";
+const GEMINI_PRICING =
+  "https://ai.google.dev/gemini-api/docs/pricing";
+const MISTRAL_PRICING =
+  "https://docs.mistral.ai/inference/pricing";
+const DEEPSEEK_PRICING =
+  "https://api-docs.deepseek.com/quick_start/pricing";
+const GROQ_MODELS =
+  "https://console.groq.com/docs/models";
 
 export const TIER_PLACEMENTS: Record<string, TierPlacement> = {
   "openai/gpt-6.3-astra": {
     profile: "frontier",
-    basis: "Listed first under OpenAI's 'Flagship models' and priced highest in the family. Relative capability inferred from OpenAI's own ordering (judgment).",
+    basis:
+      "Listed first under OpenAI's 'Flagship models' and priced highest in the family. Relative capability inferred from OpenAI's own ordering (judgment).",
     sourceUrl: OPENAI_PRICING,
   },
   "openai/gpt-6.2-sol": {
     profile: "strong",
-    basis: "Second tier in OpenAI's flagship list. Placement inferred from family ordering (judgment).",
+    basis:
+      "Second tier in OpenAI's flagship list. Placement inferred from family ordering (judgment).",
     sourceUrl: OPENAI_PRICING,
   },
   "openai/gpt-6.1-terra": {
     profile: "solid",
-    basis: "Third tier in OpenAI's flagship list. Placement inferred from family ordering (judgment).",
+    basis:
+      "Third tier in OpenAI's flagship list. Placement inferred from family ordering (judgment).",
     sourceUrl: OPENAI_PRICING,
   },
   "openai/gpt-6-luna": {
     profile: "efficient",
-    basis: "Smallest model in OpenAI's flagship list, priced lowest. Inferred from family ordering (judgment).",
+    basis:
+      "Smallest model in OpenAI's flagship list, priced lowest. Inferred from family ordering (judgment).",
     sourceUrl: OPENAI_PRICING,
   },
+
   "anthropic/claude-fable-5.2": {
     profile: "frontier",
-    basis: "Anthropic describes it as 'for demanding reasoning and long-horizon agentic work' and prices it highest.",
+    basis:
+      "Anthropic describes it as 'for demanding reasoning and long-horizon agentic work' and prices it highest.",
     sourceUrl: ANTHROPIC_MODELS,
   },
   "anthropic/claude-opus-5.5": {
     profile: "frontier",
-    basis: "Anthropic describes it as 'for long-running agentic coding and knowledge work'. Treated as frontier-class.",
+    basis:
+      "Anthropic describes it as 'for long-running agentic coding and knowledge work'. Treated as frontier-class.",
     sourceUrl: ANTHROPIC_MODELS,
   },
   "anthropic/claude-sonnet-5.5": {
     profile: "strong",
-    basis: "Anthropic describes it as 'the best combination of speed and intelligence'. Code/agentic held at tier 2 (judgment).",
+    basis:
+      "Anthropic describes it as 'the best combination of speed and intelligence'. Code/agentic held at tier 2 (judgment).",
     sourceUrl: ANTHROPIC_MODELS,
   },
   "anthropic/claude-haiku-5.5": {
     profile: "efficient",
-    basis: "Anthropic positions it 'for high-volume, latency-sensitive tasks such as classification, extraction, and routing'.",
+    basis:
+      "Anthropic positions it 'for high-volume, latency-sensitive tasks such as classification, extraction, and routing'.",
     sourceUrl: ANTHROPIC_MODELS,
   },
+
   "google/gemini-4-argon": {
     profile: "frontier",
     basis: "Google calls it 'our flagship reasoning model'.",
@@ -134,17 +171,27 @@ export const TIER_PLACEMENTS: Record<string, TierPlacement> = {
   },
   "google/gemini-3.8-flash": {
     profile: "strong",
-    basis: "Google calls it 'our most intelligent Flash model'. Placed below the flagship (judgment).",
+    basis:
+      "Google calls it 'our most intelligent Flash model'. Placed below the flagship (judgment).",
     sourceUrl: GEMINI_PRICING,
   },
   "google/gemini-3.5-flash-lite": {
     profile: "efficient",
-    basis: "Google positions it as 'cost-efficient, optimized for high-volume agentic tasks, translation, and simple data processing'.",
+    basis:
+      "Google positions it as 'cost-efficient, optimized for high-volume agentic tasks, translation, and simple data processing'.",
     sourceUrl: GEMINI_PRICING,
   },
+  "google/gemini-helium": {
+    profile: "efficient",
+    basis:
+      "Provisional placement in the efficient profile for intake and extraction workloads. This is a judgment, not a benchmark measurement.",
+    sourceUrl: GEMINI_PRICING,
+  },
+
   "mistral/mistral-large-4": {
     profile: "solid",
-    basis: "Mistral's largest listed model, but priced far below other flagships. Held at tier 2 for most tasks (judgment).",
+    basis:
+      "Mistral's largest listed model, but priced far below other flagships. Held at tier 2 for most tasks (judgment).",
     sourceUrl: MISTRAL_PRICING,
   },
   "mistral/mistral-small-4": {
@@ -154,35 +201,47 @@ export const TIER_PLACEMENTS: Record<string, TierPlacement> = {
   },
   "mistral/ministral-3-3b": {
     profile: "efficient",
-    basis: "Smallest Ministral model; intended for edge/high-volume use (judgment).",
+    basis:
+      "Smallest Ministral model; intended for edge/high-volume use (judgment).",
     sourceUrl: MISTRAL_PRICING,
   },
+
   "deepseek/deepseek-v4-pro": {
     profile: "solid",
-    basis: "DeepSeek's larger listed model (judgment; no independent benchmark linked yet).",
+    basis:
+      "DeepSeek's larger listed model (judgment; no independent benchmark linked yet).",
     sourceUrl: DEEPSEEK_PRICING,
   },
   "deepseek/deepseek-flash": {
     profile: "efficient",
-    basis: "DeepSeek's smaller listed model (judgment; no independent benchmark linked yet).",
+    basis:
+      "DeepSeek's smaller listed model (judgment; no independent benchmark linked yet).",
     sourceUrl: DEEPSEEK_PRICING,
   },
+
   "groq/gpt-oss-120b": {
     profile: "solid",
-    basis: "Open-weight 120B model; the larger of the two production models Groq lists (judgment).",
+    basis:
+      "Open-weight 120B model; the larger of the two production models Groq lists (judgment).",
     sourceUrl: GROQ_MODELS,
   },
   "groq/gpt-oss-20b": {
     profile: "efficient",
-    basis: "Open-weight 20B model; the smaller of Groq's two production models (judgment).",
+    basis:
+      "Open-weight 20B model; the smaller of Groq's two production models (judgment).",
     sourceUrl: GROQ_MODELS,
   },
 };
 
 /** Capability tier of a model for a task. Throws if the model has no placement. */
-export function tierFor(model: Pick<ModelPricing, "id">, task: TaskType): QualityTier {
+export function tierFor(
+  model: Pick<ModelPricing, "id">,
+  task: TaskType,
+): QualityTier {
   const placement = TIER_PLACEMENTS[model.id];
-  if (!placement) throw new Error(`No tier placement for ${model.id}`);
+  if (!placement) {
+    throw new Error(`No tier placement for ${model.id}`);
+  }
   return PROFILES[placement.profile][task];
 }
 

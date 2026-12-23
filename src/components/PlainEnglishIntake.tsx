@@ -5,7 +5,7 @@ import type { IntakeResponse } from "@/lib/intake/handler";
 import type { IntakeLine } from "@/lib/intake/schema";
 
 const MAX_CHARS = 1500;
-const CLIENT_TIMEOUT_MS = 20_000;
+const CLIENT_TIMEOUT_MS = 70_000;
 const EXAMPLE =
   "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets.";
 

@@ -117,7 +117,7 @@ export const MODEL_CATALOG: readonly ModelPricing[] = [
         inputPerM: 8,
         outputPerM: 40,
         cacheReadPerM: 0.2,
-        cacheWritePerM: 10, // 5-minute write = 1.25x input
+        cacheWritePerM: 10,
         batch: { inputPerM: 4, outputPerM: 20, cacheReadPerM: 0.1 },
       },
     ],
@@ -208,7 +208,6 @@ export const MODEL_CATALOG: readonly ModelPricing[] = [
         batch: { inputPerM: 1, outputPerM: 5, cacheReadPerM: 0.05 },
       },
       {
-        // Scheduled increase published on the pricing page.
         effectiveFrom: "2026-12-01",
         inputPerM: 4,
         outputPerM: 20,
@@ -275,6 +274,37 @@ export const MODEL_CATALOG: readonly ModelPricing[] = [
     checkedOn: "2026-10-19",
     verification: "official-page-older-snapshot",
     notes: ["Retrieved page copy is dated 2026-10-19. Re-check before relying on it."],
+  },
+
+  // ---------------------------------------------------------- Gemini Helium
+  {
+    id: "google/gemini-helium",
+    provider: "google",
+    name: "Gemini Helium",
+    size: "mid",
+    schedule: [
+      {
+        effectiveFrom: "2026-12-21",
+        inputPerM: 1.5,
+        outputPerM: 7.5,
+        cacheReadPerM: 0.075,
+        cacheWritePerM: null,
+        batch: {
+          inputPerM: 0.75,
+          outputPerM: 3.75,
+          cacheReadPerM: 0.0375,
+        },
+      },
+    ],
+    sourceUrl: GEMINI_URL,
+    checkedOn: "2026-12-23",
+    verification: "official-page",
+    notes: [
+      "Standard input and output prices are USD per 1M tokens.",
+      "Cached input pricing is listed separately.",
+      "Batch pricing is separate from standard inference pricing.",
+      "Quality tier is a provisional judgment and should be validated with benchmarks.",
+    ],
   },
 
   // --------------------------------------------------------------- Mistral
@@ -407,7 +437,6 @@ export const MODEL_CATALOG: readonly ModelPricing[] = [
         batch: { inputPerM: 0.075, outputPerM: 0.3, cacheReadPerM: null },
       },
       {
-        // Reported by several trackers reading Groq's models page in December.
         effectiveFrom: "2026-12-01",
         inputPerM: 0.33,
         outputPerM: 0.71,

@@ -1,5 +1,10 @@
+
 import type { LlmClient } from "./client";
-import { buildSystemPrompt, buildUserMessage, MAX_OUTPUT_TOKENS } from "./prompt";
+import {
+  buildSystemPrompt,
+  buildUserMessage,
+  MAX_OUTPUT_TOKENS,
+} from "./prompt";
 import {
   llmLineSchema,
   llmOutputSchema,
@@ -18,10 +23,14 @@ export type ExtractResult =
   | { ok: false; code: IntakeFailureCode; message: string };
 
 export const FAILURE_MESSAGES: Record<IntakeFailureCode, string> = {
-  upstream_error: "The AI service had a problem. Use the form below instead.",
-  timeout: "The AI took too long to answer. Use the form below instead.",
-  invalid_output: "The AI returned something we could not use. Use the form below instead.",
-  no_workload: "We could not find an LLM workload in that text. Add more detail, or use the form below.",
+  upstream_error:
+    "The AI service had a problem. Use the form below instead.",
+  timeout:
+    "The AI took too long to answer. Use the form below instead.",
+  invalid_output:
+    "The AI returned something we could not use. Use the form below instead.",
+  no_workload:
+    "We could not find an LLM workload in that text. Add more detail, or use the form below.",
 };
 
 const fail = (code: IntakeFailureCode): ExtractResult => ({
@@ -34,37 +43,47 @@ const fail = (code: IntakeFailureCode): ExtractResult => ({
 export function parseModelJson(raw: string): unknown {
   const start = raw.indexOf("{");
   const end = raw.lastIndexOf("}");
-  if (start === -1 || end <= start) throw new Error("no JSON object");
+  if (start === -1 || end <= start) {
+    throw new Error("no JSON object");
+  }
   return JSON.parse(raw.slice(start, end + 1));
 }
 
 /**
- * Turns the model's reply into validated intake lines. Pure: no I/O, so the
- * failure modes (bad JSON, wrong shape, bad values) are unit-testable.
- * Lines that fail validation are dropped, not repaired: a guessed repair would
- * be an invented number.
+ * Turns the model's reply into validated intake lines.
+ * Lines that fail validation are dropped, not repaired.
  */
 export function validateModelReply(raw: string): ExtractResult {
   let json: unknown;
+
   try {
     json = parseModelJson(raw);
   } catch {
     return fail("invalid_output");
   }
+
   const outer = llmOutputSchema.safeParse(json);
   if (!outer.success) return fail("invalid_output");
 
   const lines: IntakeLine[] = [];
   let dropped = 0;
+
   for (const candidate of outer.data.lines) {
     const parsed = llmLineSchema.safeParse(candidate);
-    if (parsed.success) lines.push(sanitizeModelId(parsed.data));
-    else dropped += 1;
+
+    if (parsed.success) {
+      lines.push(sanitizeModelId(parsed.data));
+    } else {
+      dropped += 1;
+    }
   }
+
   if (lines.length === 0) {
-    // An empty array is the model correctly saying "not a workload".
-    return outer.data.lines.length === 0 ? fail("no_workload") : fail("invalid_output");
+    return outer.data.lines.length === 0
+      ? fail("no_workload")
+      : fail("invalid_output");
   }
+
   return { ok: true, lines, dropped };
 }
 
@@ -75,10 +94,11 @@ export interface ExtractOptions {
 export async function extractIntake(
   text: string,
   client: LlmClient,
-  { timeoutMs = 15_000 }: ExtractOptions = {},
+  { timeoutMs = 60_000 }: ExtractOptions = {},
 ): Promise<ExtractResult> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+
   try {
     const reply = await client.complete({
       system: buildSystemPrompt(),
@@ -86,9 +106,17 @@ export async function extractIntake(
       maxTokens: MAX_OUTPUT_TOKENS,
       signal: controller.signal,
     });
+
     return validateModelReply(reply);
-  } catch {
-    return fail(controller.signal.aborted ? "timeout" : "upstream_error");
+  } catch (error) {
+    console.error(
+      "[TokenWise] Intake request failed:",
+      error instanceof Error ? error.message : String(error),
+    );
+
+    return fail(
+      controller.signal.aborted ? "timeout" : "upstream_error",
+    );
   } finally {
     clearTimeout(timer);
   }
